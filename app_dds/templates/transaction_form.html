@@ -1,0 +1,151 @@
+<!-- Страница создания записи ДДС -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="p-3">
+
+<h1>{{ title }}</h1>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="mb-3">
+        <label for="{{ form.date.id_for_label }}" class="form-label">Дата</label>
+        {{ form.date }}
+        {{ form.date.errors }}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.status.id_for_label }}" class="form-label">Статус</label>
+        {{ form.status }}
+        {{ form.status.errors }}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.transaction_type.id_for_label }}" class="form-label">Тип</label>
+        {{ form.transaction_type }}
+        {{ form.transaction_type.errors }}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.category.id_for_label }}" class="form-label">Категория</label>
+        {{ form.category }}
+        {{ form.category.errors }}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.subcategory.id_for_label }}" class="form-label">Подкатегория</label>
+        {{ form.subcategory }}
+        {{ form.subcategory.errors }}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.amount.id_for_label }}" class="form-label">Сумма (р.)</label>
+        {{ form.amount }}
+        {{ form.amount.errors }}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.comment.id_for_label }}" class="form-label">Комментарий (необязательно)</label>
+        {{ form.comment }}
+        {{ form.comment.errors }}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a href="{% url 'transaction_list' %}" class="btn btn-secondary">Отмена</a>
+</form>
+
+<script>
+    $(document).ready(function() {
+    // При изменении поля "тип" загружаем категории
+    $('#id_transaction_type').change(function() {
+        var typeId = $(this).val();
+        if (!typeId) {
+            $('#id_category').html('<option value="">---------</option>');
+            $('#id_subcategory').html('<option value="">---------</option>');
+            return;
+        }
+        $.ajax({
+            url: '{% url "load_categories" %}',
+            data: {'type_id': typeId},
+            success: function(data) {
+                var options = '<option value="">---------</option>';
+                $.each(data.categories, function(index, category) {
+                    options += '<option value="' + category.id + '">' + category.name + '</option>';
+                });
+                $('#id_category').html(options);
+                // После обновления категории очистить подкатегории
+                $('#id_subcategory').html('<option value="">---------</option>');
+            }
+        });
+    });
+
+    // При изменении поля "категория" загружаем подкатегории
+    $('#id_category').change(function() {
+        var categoryId = $(this).val();
+        if (!categoryId) {
+            $('#id_subcategory').html('<option value="">---------</option>');
+            return;
+        }
+        $.ajax({
+            url: '{% url "load_subcategories" %}',
+            data: {'category_id': categoryId},
+            success: function(data) {
+                var options = '<option value="">---------</option>';
+                $.each(data.subcategories, function(index, subcategory) {
+                    options += '<option value="' + subcategory.id + '">' + subcategory.name + '</option>';
+                });
+                $('#id_subcategory').html(options);
+            }
+        });
+    });
+
+    // При загрузке страницы, если задан тип и категория (например, при редактировании), подгружаем категории и подкатегории соответствующим образом:
+
+    var initTypeId = $('#id_transaction_type').val();
+    var initCategoryId = $('#id_category').val();
+    var initSubCategoryId = $('#id_subcategory').val();
+
+    if (initTypeId) {
+        // Загружаем категории, выбрав нужный тип
+        $.ajax({
+            url: '{% url "load_categories" %}',
+            data: {'type_id': initTypeId},
+            success: function(data) {
+                var options = '<option value="">---------</option>';
+                $.each(data.categories, function(index, category) {
+                    var selected = (category.id == initCategoryId) ? ' selected' : '';
+                    options += '<option value="' + category.id + '"' + selected + '>' + category.name + '</option>';
+                });
+                $('#id_category').html(options);
+
+                if (initCategoryId) {
+                    // Загружаем подкатегории, выбрав нужную категорию
+                    $.ajax({
+                        url: '{% url "load_subcategories" %}',
+                        data: {'category_id': initCategoryId},
+                        success: function(data) {
+                            var options = '<option value="">---------</option>';
+                            $.each(data.subcategories, function(index, subcategory) {
+                                var selected = (subcategory.id == initSubCategoryId) ? ' selected' : '';
+                                options += '<option value="' + subcategory.id + '"' + selected + '>' + subcategory.name + '</option>';
+                            });
+                            $('#id_subcategory').html(options);
+                        }
+                    });
+                }
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

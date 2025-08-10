@@ -1,0 +1,22 @@
+<!-- Страница удаления записи из справочника -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Удалить {{ verbose_name.lower }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-3">
+
+<h1>Удалить {{ verbose_name.lower }}?</h1>
+
+<p>Вы уверены, что хотите удалить {{ verbose_name.lower }}: <strong>{{ instance.name }}</strong>?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Удалить</button>
+    <a href="{% url 'dict_list' model_name %}" class="btn btn-secondary">Отмена</a>
+</form>
+
+</body>
+</html>

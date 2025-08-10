@@ -1,0 +1,110 @@
+<!-- Страница записей ДДС -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Главное меню: Список записей ДДС</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-3">
+
+<h1>Главное меню: Движение денежных средств (ДДС)</h1>
+
+<a href="{% url 'dict_index' %}" class="btn btn-primary mb-3">Управление справочниками</a>
+<a href="{% url 'transaction_create' %}" class="btn btn-primary mb-3">Добавить запись</a>
+
+<form method="get" class="row g-3 mb-4">
+
+    <div class="col-auto">
+        <label>Дата с</label>
+        <input type="date" name="date_start" value="{{ filters.date_start }}" class="form-control">
+    </div>
+    <div class="col-auto">
+        <label>Дата по</label>
+        <input type="date" name="date_end" value="{{ filters.date_end }}" class="form-control">
+    </div>
+
+    <div class="col-auto">
+        <label>Статус</label>
+        <select name="status" class="form-select">
+            <option value="">Все</option>
+            {% for status in statuses %}
+                <option value="{{ status.id }}" {% if filters.status == status.id %}selected{% endif %}>{{ status.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <label>Тип</label>
+        <select name="transaction_type" id="filter_type" class="form-select">
+            <option value="">Все</option>
+            {% for type in types %}
+                <option value="{{ type.id }}" {% if filters.transaction_type == type.id %}selected{% endif %}>{{ type.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <label>Категория</label>
+        <select name="category" id="filter_category" class="form-select">
+            <option value="">Все</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if filters.category == category.id %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-auto">
+        <label>Подкатегория</label>
+        <select name="subcategory" id="filter_subcategory" class="form-select">
+            <option value="">Все</option>
+            {% for subcategory in subcategories %}
+                <option value="{{ subcategory.id }}" {% if filters.subcategory == subcategory.id %}selected{% endif %}>{{ subcategory.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="col-auto align-self-end">
+        <button type="submit" class="btn btn-secondary">Фильтровать</button>
+        <a href="{% url 'transaction_list' %}" class="btn btn-outline-secondary">Сброс</a>
+    </div>
+</form>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Статус</th>
+            <th>Тип</th>
+            <th>Категория</th>
+            <th>Подкатегория</th>
+            <th>Сумма (р.)</th>
+            <th>Комментарий</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for transaction in transactions %}
+        <tr>
+            <td>{{ transaction.date }}</td>
+            <td>{{ transaction.status }}</td>
+            <td>{{ transaction.transaction_type }}</td>
+            <td>{{ transaction.category }}</td>
+            <td>{{ transaction.subcategory }}</td>
+            <td>{{ transaction.amount }}</td>
+            <td>{{ transaction.comment }}</td>
+            <td>
+                <a href="{% url 'transaction_edit' transaction.pk %}" class="btn btn-sm btn-warning">Редактировать</a>
+                <a href="{% url 'transaction_delete' transaction.pk %}" class="btn btn-sm btn-danger">Удалить</a>
+            </td>
+        </tr>
+    {% empty %}
+        <tr>
+            <td colspan="8">Записей не найдено</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+</body>
+</html>
